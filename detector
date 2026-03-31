@@ -1,0 +1,49 @@
+
+
+import cv2
+from ultralytics import YOLO
+
+# Load YOLOv8 model (pretrained)
+model = YOLO("yolov8n.pt")  # you can use yolov8s.pt, yolov8m.pt for better accuracy
+
+# Initialize video capture (0 for webcam)
+cap = cv2.VideoCapture(0)
+
+# Check if camera opened successfully
+if not cap.isOpened():
+    print("Error: Could not open video stream.")
+    exit()
+
+# Tracker configuration (built into YOLOv8)
+tracker_config = "bytetrack.yaml"  # default tracker
+
+while True:
+    ret, frame = cap.read()
+    if not ret:
+        break
+
+    # Run detection + tracking (persist=True keeps IDs consistent)
+    results = model.track(frame, persist=True, tracker=tracker_config, classes=[0])  # class 0 = person
+
+    # Annotate frame
+    annotated_frame = results[0].plot()
+
+    # Display
+    cv2.imshow("YOLOv8 People Tracking", annotated_frame)
+
+    # Exit on 'q'
+    if cv2.waitKey(1) & 0xFF == ord('q'):
+        break
+
+# Release resources
+cap.release()
+cv2.destroyAllWindows()
+
+
+# Optional: Save output video
+# Uncomment below to save
+# fourcc = cv2.VideoWriter_fourcc(*'mp4v')
+# out = cv2.VideoWriter('output.mp4', fourcc, 20.0, (640, 480))
+# out.write(annotated_frame)
+# out.release()
+
